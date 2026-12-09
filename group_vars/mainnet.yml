@@ -7,9 +7,7 @@ monad:
   forkpoint_config_url: "https://bucket.monadinfra.com/forkpoint/mainnet/forkpoint.toml"
   fullnode:
     version: 0.16.7
-    otel_endpoint: "http://0.0.0.0:4317"
   validator:
     version: 0.16.7
-    otel_endpoint: "http://0.0.0.0:4317"
     mev:
       version: 0.0.16
