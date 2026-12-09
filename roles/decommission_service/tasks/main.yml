@@ -1,0 +1,88 @@
+---
+# Removes what a setup_<client>.yml playbook installs: its ufw rules, systemd service and timer, /opt directory,
+# user and group. service_identifier comes from tasks/setup_environment.yml.
+- name: Make sure a client was given
+  ansible.builtin.assert:
+    that:
+      - client is defined
+      - service_identifier is search('-' ~ client ~ '$')
+    fail_msg: "Run with -e client=<consensus|execution|rpc|mev|otel|metrics|cruft>"
+    quiet: true
+
+- name: Include UFW vars and delete ufw rules
+  block:
+    - name: Find the client's UFW vars file
+      ansible.builtin.set_fact:
+        decommission_service_ufw_vars_file: >-
+          {{ lookup('ansible.builtin.first_found', dict(files=[
+               playbook_dir ~ '/roles/' ~ client ~ '/vars/' ~ env ~ '/' ~ type ~ '/ufw_rules.yml',
+               playbook_dir ~ '/roles/' ~ client ~ '/vars/ufw_rules.yml'
+             ], skip=true)) }}
+
+    - name: Include UFW vars file
+      ansible.builtin.include_vars:
+        file: "{{ decommission_service_ufw_vars_file }}"
+      when: decommission_service_ufw_vars_file | length > 0
+
+    - name: Extract UFW rules
+      ansible.builtin.set_fact:
+        decommission_service_ufw_rules_list: >-
+          {{ decommission_service_ufw_rules_var[type]
+               if (decommission_service_ufw_rules_var is mapping and type in decommission_service_ufw_rules_var)
+            else decommission_service_ufw_rules_var if decommission_service_ufw_rules_var is sequence
+            else [] }}
+      vars:
+        decommission_service_ufw_rules_var: "{{ lookup('ansible.builtin.vars', client ~ '_ufw_rules', default=[]) }}"
+      when: decommission_service_ufw_vars_file | length > 0
+
+    - name: Delete UFW rules
+      ansible.builtin.include_tasks: tasks/apply_ufw_rules.yml
+      loop: "{{ decommission_service_ufw_rules_list | default([]) }}"
+      vars:
+        sunset_delete_rule: true
+
+- name: Stop and disable systemd service and timer
+  ansible.builtin.service:
+    name: "{{ service_identifier }}.{{ item }}"
+    state: stopped
+    enabled: false
+  loop:
+    - "timer"
+    - "service"
+  register: decommission_service_stop_result
+  # a service without a timer (or already removed) is fine; anything else is a real failure
+  failed_when:
+    - decommission_service_stop_result is failed
+    - "'Could not find the requested service' not in (decommission_service_stop_result.msg | default(''))"
+
+- name: Delete home directory
+  ansible.builtin.file:
+    path: "/opt/{{ service_identifier }}"
+    state: absent
+
+- name: Delete systemd service and timer files
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ service_identifier }}.{{ item }}"
+    state: absent
+  loop:
+    - "service"
+    - "timer"
+  notify:
+    - Reload service
+
+- name: Delete user
+  ansible.builtin.user:
+    name: "{{ service_identifier }}"
+    state: absent
+    remove: true
+
+- name: Delete group
+  ansible.builtin.group:
+    name: "{{ service_identifier }}"
+    state: absent
+
+- name: Delete project group
+  ansible.builtin.group:
+    name: "{{ project }}"
+    state: absent
+  when: delete_project_group | default(false) | bool
