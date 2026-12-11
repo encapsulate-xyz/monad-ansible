@@ -6,9 +6,12 @@ monad:
   validator_config_url: "https://bucket.monadinfra.com/validators/testnet/validators.toml"
   forkpoint_config_url: "https://bucket.monadinfra.com/forkpoint/testnet/forkpoint.toml"
   validator:
-    version: 0.16.7
+    version: 0.17.0
     rpc:
+      version: 0.1.0
       ports:
         rpc_port: 8003
   fullnode:
-    version: 0.16.7
+    version: 0.17.0
+    rpc:
+      version: 0.1.0

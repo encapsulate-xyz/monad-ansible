@@ -7,17 +7,17 @@
     group: root
     mode: "0755"
 
-- name: Download monad package
+- name: Download monad-services package
   ansible.builtin.command:
-    cmd: apt download monad={{ monad[type].version }}
+    cmd: apt download monad-services={{ monad[type].rpc.version }}
     chdir: "{{ tmp_dir }}/{{ service_identifier }}"
-    creates: "{{ tmp_dir }}/{{ service_identifier }}/monad_{{ monad[type].version }}_{{ system_architecture }}.deb"
+    creates: "{{ tmp_dir }}/{{ service_identifier }}/monad-services_{{ monad[type].rpc.version }}_{{ system_architecture }}.deb"
 
-- name: Extract monad package
+- name: Extract monad-services package
   ansible.builtin.command:
     cmd: >-
       dpkg-deb -x
-      "{{ tmp_dir }}/{{ service_identifier }}/monad_{{ monad[type].version }}_{{ system_architecture }}.deb"
+      "{{ tmp_dir }}/{{ service_identifier }}/monad-services_{{ monad[type].rpc.version }}_{{ system_architecture }}.deb"
       {{ tmp_dir }}/{{ service_identifier }}
     creates: "{{ tmp_dir }}/{{ service_identifier }}/DEBIAN"
 
@@ -36,7 +36,7 @@
 
 - name: Copy lib files
   ansible.builtin.copy:
-    src: "{{ tmp_dir }}/{{ service_identifier }}/usr/local/lib/"
+    src: "{{ tmp_dir }}/{{ service_identifier }}/usr/lib/monad-services/"
     dest: "{{ rpc_lib_dir }}"
     remote_src: true
     owner: root
