@@ -6,7 +6,7 @@
     that:
       - client is defined
       - service_identifier is search('-' ~ client ~ '$')
-    fail_msg: "Run with -e client=<consensus|execution|rpc|mev|otel|metrics|cruft>"
+    fail_msg: "Run with -e client=<consensus|execution|rpc|mev|metrics|cruft>"
     quiet: true
 
 - name: Include UFW vars and delete ufw rules

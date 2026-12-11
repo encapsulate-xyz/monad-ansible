@@ -49,12 +49,3 @@ monad:
     rpc:
       ports:
         rpc_port: 8090
-
-otel:
-  service_identifier_suffix: otel
-  source_url: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download
-  file_extension: tar.gz
-  ports:
-    grpc_port: 4317
-    http_port: 4318
-    prometheus_metrics_exporter_port: 8889

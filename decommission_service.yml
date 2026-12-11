@@ -5,7 +5,6 @@
   gather_facts: true
   vars_files:
     - group_vars/all.yml
-    - group_vars/default.yml
     - group_vars/{{ env }}.yml
 
   pre_tasks:

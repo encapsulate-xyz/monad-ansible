@@ -1,7 +1,0 @@
----
-otel_ufw_rules:
-  - port: "{{ otel.ports.prometheus_metrics_exporter_port }}"
-    proto: tcp
-    rule: allow
-    from: "{{ monitor_server_dns }}"
-    comment: "monitor_server"
