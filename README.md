@@ -113,11 +113,11 @@ This playbook allows customization through several variables. You can define the
   ```
 
 5. To remove a service from a server (stops and removes its systemd service and timer, `/opt/<service>`, its user
-   and group, and its ufw rules), pass its `client`: one of `consensus`, `execution`, `rpc`, `mev`, `otel`, `metrics`
-   or `cruft`. Add `-e delete_project_group=true` to also remove the project group:
+   and group, and its ufw rules), pass its `client`: one of `consensus`, `execution`, `rpc`, `mev`, `metrics` or
+   `cruft`. Add `-e delete_project_group=true` to also remove the project group:
 
   ```bash
-  ansible-playbook decommission_service.yml -l validator.monad.testnet.encapsulate.xyz -e client=otel
+  ansible-playbook decommission_service.yml -l validator.monad.testnet.encapsulate.xyz -e client=mev
   ```
 
 After you run the playbook, it will ask for confirmation, displaying all the variables and the IP address or DNS of the server you are going to deploy.
